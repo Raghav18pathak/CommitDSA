@@ -2,7 +2,7 @@
 
 ## Overview
 
-CommitDSA is a Chrome Manifest V3 extension for developers who want their accepted DSA solutions backed up automatically to GitHub without sending code or credentials through a third-party backend.
+CommitDSA is a Chrome Manifest V3 extension for developers who want accepted DSA solutions backed up to GitHub after manually confirming each sync. It sends code and credentials directly from the browser rather than through a third-party backend.
 
 The extension currently supports:
 
@@ -13,8 +13,8 @@ The extension currently supports:
 ## Goals
 
 - Keep user code and credentials local-first.
-- Sync accepted submissions with minimal user friction.
-- Recover from offline or failed sync attempts.
+- Ask for confirmation before syncing an accepted submission.
+- Recover from offline or failed sync attempts through the local queue.
 - Keep the codebase small, direct, and easy to audit.
 - Avoid backend infrastructure, telemetry, hidden routing, and unnecessary dependencies.
 
@@ -31,8 +31,8 @@ The extension currently supports:
 1. `src/background/service_worker.js` starts the background app.
 2. `src/background/App.js` registers Chrome listeners, content scripts, alarms, and migrations.
 3. Platform `inject.js` files run in the web page context and detect accepted submissions from network responses.
-4. `src/content/content.js` receives accepted solve events and forwards validated payloads to the background worker.
-5. `src/services/QueueService.js` stores pending sync work and processes it sequentially.
+4. `src/content/content.js` receives accepted solve events, validates them, and shows a manual confirmation prompt when GitHub sync is configured.
+5. After confirmation, `src/services/QueueService.js` stores pending sync work and processes it sequentially.
 6. `src/services/SyncService.js` pushes formatted files to GitHub.
 7. `src/services/StorageService.js` serializes local storage updates.
 
@@ -74,6 +74,6 @@ Tests focus on pure logic and service behavior such as path generation, source f
 - Load `src/` as an unpacked extension in Chrome.
 - Verify LeetCode accepted submission detection.
 - Verify GeeksforGeeks accepted submission detection.
-- Verify manual and automatic sync modes.
+- Verify the manual confirmation and GitHub sync flow.
 - Verify GitHub token, repo, and branch settings.
 - Review `privacy.html` before publishing.
