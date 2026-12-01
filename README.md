@@ -2,111 +2,50 @@
 
 [![Chrome Web Store](https://img.shields.io/badge/Chrome_Web_Store-Install-blue?style=for-the-badge&logo=googlechrome&logoColor=white)](https://chromewebstore.google.com/detail/hnkhnpgnfccaeicaaekcooopbpncnkgm?utm_source=item-share-cb)
 
-CommitDSA is a privacy-first Chrome extension that syncs accepted LeetCode and GeeksforGeeks solutions directly from your browser to your GitHub repository.
+**A personal adaptation of [aprshubh/CommitDSA](https://github.com/aprshubh/CommitDSA)** for keeping accepted LeetCode and GeeksforGeeks solutions organized in a GitHub repository.
 
-It has no backend server, no telemetry, and no account system. Your GitHub token, repo settings, solved problem queue, and platform preferences stay inside `chrome.storage.local` on your machine.
+CommitDSA is a Chrome Manifest V3 extension. Choose manual confirmation or automatic sync after an accepted submission. Solutions are grouped by difficulty, and submitting updated code for the same problem and language updates the same solution file.
 
-## Features
+## What this fork focuses on
 
-- Sync accepted LeetCode and GeeksforGeeks submissions to GitHub.
-- Choose manual confirmation or automatic sync.
-- Retry failed syncs through a persistent local queue.
-- Keep platform stats and daily challenge data in the popup.
-- Generate clean source files with problem metadata headers.
-- Update the target repository README with a DSA portfolio table.
-- Store all credentials locally in the browser sandbox.
+- A manual confirmation step before pushing an accepted solution.
+- Difficulty-based folders such as `Easy/`, `Medium/`, and `Hard/` (plus `Basic/` for GFG).
+- Stable problem paths, so a later submission in the same language updates the existing solution file.
+- An editable destination path for a submission.
+- Per-problem README files and a repository README portfolio table.
+- A local retry queue for failed or offline syncs.
+- Platform stats and daily challenge data in the popup.
 
-## Project Structure
+## How it works
 
-```text
-commitdsa/
-|-- scripts/
-|-- src/
-|   |-- assets/
-|   |   `-- icons/
-|   |-- background/
-|   |   |-- App.js
-|   |   `-- service_worker.js
-|   |-- content/
-|   |   |-- content.css
-|   |   `-- content.js
-|   |-- models/
-|   |   `-- types.js
-|   |-- platforms/
-|   |   |-- gfg/
-|   |   |   |-- inject.js
-|   |   |   `-- service.js
-|   |   `-- leetcode/
-|   |       |-- inject.js
-|   |       `-- service.js
-|   |-- services/
-|   |   |-- QueueService.js
-|   |   |-- StorageService.js
-|   |   `-- SyncService.js
-|   |-- ui/
-|   |   |-- popup/
-|   |   `-- welcome/
-|   |-- utils/
-|   `-- manifest.json
-|-- tests/
-|-- README.md
-|-- PROJECT.md
-|-- LICENSE
-|-- privacy.html
-|-- package.json
-`-- .gitignore
-```
+1. Platform scripts detect accepted submissions on LeetCode or GeeksforGeeks.
+2. In manual mode, the extension asks before syncing the solution.
+3. The background queue formats the solution and sends it directly to GitHub's Contents API.
+4. Existing files at the same path are updated; failed syncs can be retried.
 
-## How It Works
+## Privacy
 
-CommitDSA uses two browser execution contexts:
+This project has no hosted backend or analytics. The GitHub token and settings are stored in `chrome.storage.local`, and API requests go directly from the browser to GitHub or the supported coding platforms.
 
-1. Platform injectors run in the page context and watch submission network responses.
-2. The extension content script validates accepted submission messages and forwards them to the background service worker.
-3. The background app stores the solve in a local queue.
-4. The queue formats the source file and pushes it to GitHub through the GitHub Contents API.
-5. Failed syncs remain in local storage and are retried safely.
+See the [privacy policy](https://aprshubh.github.io/CommitDSA/privacy.html).
 
-## Privacy Model
-
-CommitDSA is serverless by design.
-
-- No backend server receives your code.
-- No analytics scripts are included.
-- Your GitHub Personal Access Token is stored only in `chrome.storage.local`.
-- API calls go directly from your browser to GitHub, LeetCode, or GeeksforGeeks.
-
-See the [Privacy Policy](https://aprshubh.github.io/CommitDSA/privacy.html) for the full privacy policy.
-
-## Local Installation
+## Install locally
 
 1. Clone this repository.
-2. Open Chrome and visit `chrome://extensions/`.
-3. Enable Developer mode.
-4. Click Load unpacked.
-5. Select the `src/` directory.
+2. Open `chrome://extensions/` in Chrome and enable Developer mode.
+3. Select **Load unpacked** and choose the `src/` directory.
 
 ## Development
 
-Install dependencies:
-
-```bash
+```sh
 npm install
-```
-
-Run tests:
-
-```bash
 npm test
 ```
 
-The extension code uses plain ES modules with JSDoc type hints. There is no TypeScript build step and no runtime bundler.
+The extension uses plain JavaScript ES modules with JSDoc types; it has no runtime bundler.
 
-## Documentation
+## Project origin and license
 
-- [Project overview](PROJECT.md)
-- [Privacy Policy](https://aprshubh.github.io/CommitDSA/privacy.html)
+This repository is a fork of [aprshubh/CommitDSA](https://github.com/aprshubh/CommitDSA), which provides the upstream extension and its platform integrations. This fork adapts that project for a personal solution-archiving workflow. Please refer to the upstream repository for the original project history.
 
-## License
-
-CommitDSA is licensed under the MIT License. See [LICENSE](LICENSE).
+The project is distributed under the MIT License. See [LICENSE](LICENSE).
